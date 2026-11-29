@@ -142,7 +142,7 @@ footer {
   </section>
 
   <section class="panel" id="add">
-    <h2>Add a Baseball Card</h2>
+    <h2 id="formTitle">Add a Baseball Card</h2>
     <form id="cardForm">
       <label>Player Name
         <input id="player" required placeholder="e.g. Paul Skenes">
@@ -195,7 +195,7 @@ footer {
       <label>Card Photo URL (optional)
       <input id="photo" type="file" accept="image/*">
       </label>
-      <button class="form-button" type="submit">+ Add Card to Collection</button>
+     <button id="submitButton" class="form-button" type="submit">+ Add Card to Collection</button>
     </form>
   </section>
 
@@ -314,7 +314,9 @@ function editCard(id) {
   if (!card) return;
 
   editingCardId = id;
-
+document.getElementById("formTitle").textContent = "Edit Your Card";
+document.getElementById("submitButton").textContent = "Update Edit";
+  
   document.getElementById("player").value = card.player;
   document.getElementById("year").value = card.year;
   document.getElementById("brand").value = card.brand;
@@ -449,6 +451,9 @@ if (editingCardId) {
 editingCardId = null;
 displayCards();
   event.target.reset();
+  editingCardId = null;
+document.getElementById("formTitle").textContent = "Add a Baseball Card";
+document.getElementById("submitButton").textContent = "+ Add Card to Collection";  
   document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
 });
 
