@@ -111,14 +111,15 @@ footer {
 </script>
 
 </head>
-<div id="auth-section" style="max-width:400px; margin:30px auto; padding:20px; background:#1e293b; border-radius:12px; color:white;">
+
+  <body>
+    <div id="auth-section" style="max-width:400px; margin:30px auto; padding:20px; background:#1e293b; border-radius:12px; color:white;">
   <h2>Baseball Card HQ Login</h2>
   <input id="login-email" type="email" placeholder="Email" style="display:block; width:100%; margin:10px 0; padding:12px; box-sizing:border-box;">
   <input id="login-password" type="password" placeholder="Password" style="display:block; width:100%; margin:10px 0; padding:12px; box-sizing:border-box;">
   <button onclick="signIn()" style="padding:12px 20px; cursor:pointer;">Sign In</button>
   <p id="auth-message"></p>
 </div>
-  <body>
 
 <header>
   <h1>BASEBALL CARD <span>HQ</span></h1>
@@ -133,7 +134,7 @@ footer {
   <p>Organize your cards. Track your values. Build your collection.</p>
 </section>
 
-<main>
+<main id="collection-content" style="display:none;">
   <section class="stats">
     <div class="stat">Total Cards<strong id="totalCards">0</strong></div>
     <div class="stat">Collection Value<strong id="totalValue">$0.00</strong></div>
@@ -311,6 +312,8 @@ async function signIn() {
     message.textContent = error.message;
   } else {
     message.textContent = "Successfully signed in!";
+  document.getElementById("auth-section").style.display = "none";
+document.getElementById("collection-content").style.display = "block";  
   }
 }
 </script>
