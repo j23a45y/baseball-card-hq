@@ -142,7 +142,7 @@ footer {
   </section>
 
   <section class="panel" id="add">
-    <h2 id="formTitle">Add a Baseball Card</h2>
+   <h2 id="formTitle">Add a Card</h2>
     <form id="cardForm">
       <label>Player Name
         <input id="player" required placeholder="e.g. Paul Skenes">
@@ -452,7 +452,7 @@ editingCardId = null;
 displayCards();
   event.target.reset();
   editingCardId = null;
-document.getElementById("formTitle").textContent = "Add a Baseball Card";
+document.getElementById("formTitle").textContent = "Add a Card";
 document.getElementById("submitButton").textContent = "+ Add Card to Collection";  
   document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
 });
