@@ -111,7 +111,14 @@ footer {
 </script>
 
 </head>
-<body>
+<div id="auth-section" style="max-width:400px; margin:30px auto; padding:20px; background:#1e293b; border-radius:12px; color:white;">
+  <h2>Baseball Card HQ Login</h2>
+  <input id="login-email" type="email" placeholder="Email" style="display:block; width:100%; margin:10px 0; padding:12px; box-sizing:border-box;">
+  <input id="login-password" type="password" placeholder="Password" style="display:block; width:100%; margin:10px 0; padding:12px; box-sizing:border-box;">
+  <button onclick="signIn()" style="padding:12px 20px; cursor:pointer;">Sign In</button>
+  <p id="auth-message"></p>
+</div>
+  <body>
 
 <header>
   <h1>BASEBALL CARD <span>HQ</span></h1>
@@ -287,5 +294,25 @@ function deleteCard(id) {
 displayCards();
 </script>
 
-</body>
+<script>
+async function signIn() {
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+  const message = document.getElementById("auth-message");
+
+  message.textContent = "Signing in...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    message.textContent = "Successfully signed in!";
+  }
+}
+</script>
+  </body>
 </html>
