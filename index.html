@@ -126,6 +126,7 @@ footer {
   <nav>
     <a href="#collection">My Collection</a>
     <a href="#add">Add a Card</a>
+    <a href="#" onclick="signOut(); return false;">Logout</a>
   </nav>
 </header>
 
@@ -477,6 +478,18 @@ displayCards();
 </script>
 
 <script>
+ async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("collection-content").style.display = "none";
+  document.getElementById("auth-section").style.display = "block";
+  document.getElementById("login-password").value = "";
+} 
 async function signIn() {
   const email = document.getElementById("login-email").value;
   const password = document.getElementById("login-password").value;
@@ -498,6 +511,22 @@ document.getElementById("auth-section").style.display = "none";
 document.getElementById("collection-content").style.display = "block";  
   }
 }
+async function checkSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("Session check failed:", error);
+    return;
+  }
+
+  if (data.session) {
+    await loadCardsFromSupabase();
+    document.getElementById("auth-section").style.display = "none";
+    document.getElementById("collection-content").style.display = "block";
+  }
+}
+
+checkSession();
 </script>
   </body>
 </html>
