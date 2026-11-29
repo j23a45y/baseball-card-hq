@@ -193,7 +193,7 @@ footer {
         <input id="value" type="number" min="0" step="0.01" placeholder="0.00">
       </label>
       <label>Card Photo URL (optional)
-        <input id="photo" type="url" placeholder="https://...">
+      <input id="photo" type="file" accept="image/*">
       </label>
       <button class="form-button" type="submit">+ Add Card to Collection</button>
     </form>
@@ -226,24 +226,41 @@ async function loadCardsFromSupabase() {
     return;
   }
 
-  cards = data.map(card => ({
-    id: card.id,
-    player: card.player,
-    year: card.year,
-    brand: card.manufacturer,
-    set: card.set_product,
-    number: card.card_number,
-    type: card.card_type,
-    parallel: card.parallel_insert_name || "",
-    serial: card.serial_number || "",
-    condition: card.card_condition,
-    paid: card.purchase_price,
-    value: card.estimated_value,
-    photo: ""
+  cards = await Promise.all(data.map(async card => {
+    let photoUrl = "";
+
+    if (card.image_path) {
+      const { data: photoData, error: photoError } = await supabaseClient
+        .storage
+        .from("card-photos")
+        .createSignedUrl(card.image_path, 3600);
+
+      if (photoError) {
+        console.error("Could not load photo:", photoError);
+      } else {
+        photoUrl = photoData.signedUrl;
+      }
+    }
+
+    return {
+      id: card.id,
+      player: card.player,
+      year: card.year,
+      brand: card.manufacturer,
+      set: card.set_product,
+      number: card.card_number,
+      type: card.card_type,
+      parallel: card.parallel_insert_name || "",
+      serial: card.serial_number || "",
+      condition: card.card_condition,
+      paid: card.purchase_price,
+      value: card.estimated_value,
+      photo: photoUrl
+    };
   }));
 
   displayCards();
-}  
+}
 function saveCards() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
   displayCards();
@@ -305,12 +322,28 @@ document.getElementById("cardForm").addEventListener("submit", async event => {
     condition: document.getElementById("condition").value,
     paid: document.getElementById("paid").value,
     value: document.getElementById("value").value,
-    photo: document.getElementById("photo").value.trim()
+    photo: document.getElementById("photo").files[0] || null
   };
 
   const { data: sessionData } = await supabaseClient.auth.getSession();
 
-const { data, error } = await supabaseClient
+let imagePath = null;
+
+if (card.photo) {
+  const extension = card.photo.name.split(".").pop();
+  imagePath = `${sessionData.session.user.id}/${crypto.randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await supabaseClient
+    .storage
+    .from("card-photos")
+    .upload(imagePath, card.photo);
+
+  if (uploadError) {
+    alert("Photo upload failed: " + uploadError.message);
+    return;
+  }
+}
+  const { data, error } = await supabaseClient
   .from("cards")
   .insert({
     user_id: sessionData.session.user.id,
@@ -325,7 +358,7 @@ const { data, error } = await supabaseClient
     card_condition: card.condition,
     purchase_price: Number(card.paid),
     estimated_value: card.value ? Number(card.value) : null,
-    image_path: null
+    image_path: imagePath
   })
   .select()
   .single();
@@ -335,10 +368,27 @@ if (error) {
   return;
 }
 
+let photoUrl = "";
+
+if (imagePath) {
+  const { data: photoData, error: photoError } = await supabaseClient
+    .storage
+    .from("card-photos")
+    .createSignedUrl(imagePath, 3600);
+
+  if (photoError) {
+    console.error("Could not create photo link:", photoError);
+  } else {
+    photoUrl = photoData.signedUrl;
+  }
+}
+
 cards.push({
   ...card,
-  id: data.id
+  id: data.id,
+  photo: photoUrl
 });
+
 displayCards();
   event.target.reset();
   document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
