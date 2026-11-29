@@ -210,7 +210,8 @@ footer {
 <script>
 const STORAGE_KEY = "baseballCardHQ";
 let cards = [];
-
+let editingCardId = null;
+  
 const money = amount =>
   Number(amount || 0).toLocaleString("en-US", {
     style: "currency", currency: "USD"
@@ -294,6 +295,7 @@ function displayCards() {
       <p>Condition: ${escapeHTML(card.condition)}</p>
       <p>Paid: ${money(card.paid)}</p>
       <p>Estimated Value: <strong>${money(card.value)}</strong></p>
+     <button class="edit" onclick="editCard('${card.id}')">Edit Card</button>
       <button class="delete" onclick="deleteCard('${card.id}')">Delete Card</button>
     </article>
   `).join("");
@@ -306,7 +308,28 @@ function escapeHTML(value) {
   })[character]);
 }
 
-document.getElementById("cardForm").addEventListener("submit", async event => {
+function editCard(id) {
+  const card = cards.find(card => card.id === id);
+
+  if (!card) return;
+
+  editingCardId = id;
+
+  document.getElementById("player").value = card.player;
+  document.getElementById("year").value = card.year;
+  document.getElementById("brand").value = card.brand;
+  document.getElementById("set").value = card.set;
+  document.getElementById("number").value = card.number;
+  document.getElementById("type").value = card.type;
+  document.getElementById("parallel").value = card.parallel;
+  document.getElementById("serial").value = card.serial;
+  document.getElementById("condition").value = card.condition;
+  document.getElementById("paid").value = card.paid;
+  document.getElementById("value").value = card.value;
+
+  document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+}
+  document.getElementById("cardForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const card = {
@@ -329,6 +352,21 @@ document.getElementById("cardForm").addEventListener("submit", async event => {
 
 let imagePath = null;
 
+if (editingCardId) {
+  const { data: existingCard, error: existingCardError } = await supabaseClient
+    .from("cards")
+    .select("image_path")
+    .eq("id", editingCardId)
+    .single();
+
+  if (existingCardError) {
+    alert("Could not load existing card: " + existingCardError.message);
+    return;
+  }
+
+  imagePath = existingCard.image_path;
+}
+
 if (card.photo) {
   const extension = card.photo.name.split(".").pop();
   imagePath = `${sessionData.session.user.id}/${crypto.randomUUID()}.${extension}`;
@@ -343,25 +381,36 @@ if (card.photo) {
     return;
   }
 }
-  const { data, error } = await supabaseClient
-  .from("cards")
-  .insert({
-    user_id: sessionData.session.user.id,
-    player: card.player,
-    year: Number(card.year),
-    manufacturer: card.brand,
-    set_product: card.set,
-    card_number: card.number,
-    card_type: card.type,
-    parallel_insert_name: card.parallel || null,
-    serial_number: card.serial || null,
-    card_condition: card.condition,
-    purchase_price: Number(card.paid),
-    estimated_value: card.value ? Number(card.value) : null,
-    image_path: imagePath
-  })
-  .select()
-  .single();
+  const cardData = {
+  player: card.player,
+  year: Number(card.year),
+  manufacturer: card.brand,
+  set_product: card.set,
+  card_number: card.number,
+  card_type: card.type,
+  parallel_insert_name: card.parallel || null,
+  serial_number: card.serial || null,
+  card_condition: card.condition,
+  purchase_price: Number(card.paid),
+  estimated_value: card.value ? Number(card.value) : null,
+  image_path: imagePath
+};
+
+const { data, error } = editingCardId
+  ? await supabaseClient
+      .from("cards")
+      .update(cardData)
+      .eq("id", editingCardId)
+      .select()
+      .single()
+  : await supabaseClient
+      .from("cards")
+      .insert({
+        ...cardData,
+        user_id: sessionData.session.user.id
+      })
+      .select()
+      .single();
 
 if (error) {
   alert("Could not save card: " + error.message);
@@ -383,12 +432,21 @@ if (imagePath) {
   }
 }
 
-cards.push({
+const updatedCard = {
   ...card,
   id: data.id,
   photo: photoUrl
-});
+};
 
+if (editingCardId) {
+  cards = cards.map(existing =>
+    existing.id === editingCardId ? updatedCard : existing
+  );
+} else {
+  cards.push(updatedCard);
+}
+
+editingCardId = null;
 displayCards();
   event.target.reset();
   document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
