@@ -478,7 +478,47 @@ displayCards();
 </script>
 
 <script>
- async function signOut() {
+const INACTIVITY_LIMIT = 60 * 60 * 1000;
+const LAST_ACTIVITY_KEY = "baseballCardHQ_lastActivity";
+let inactivityTimer = null;
+
+function startInactivityTimer() {
+  clearTimeout(inactivityTimer);
+
+  const storedActivity = localStorage.getItem(LAST_ACTIVITY_KEY);
+const lastActivity = storedActivity ? Number(storedActivity) : Date.now();
+
+if (!storedActivity) {
+  localStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivity));
+}
+
+  const remaining = INACTIVITY_LIMIT - (Date.now() - lastActivity);
+
+  if (remaining <= 0) {
+    signOutDueToInactivity();
+    return;
+  }
+
+  inactivityTimer = setTimeout(signOutDueToInactivity, remaining);
+}
+
+async function signOutDueToInactivity() {
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
+  await signOut();
+  alert("You were logged out after 1 hour of inactivity.");
+}
+
+function resetInactivityTimer() {
+  if (inactivityTimer) {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    startInactivityTimer();
+  }
+}
+
+["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(eventName => {
+  document.addEventListener(eventName, resetInactivityTimer, { passive: true });
+});
+async function signOut() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -486,10 +526,14 @@ displayCards();
     return;
   }
 
+  clearTimeout(inactivityTimer);
+  inactivityTimer = null;
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
+
   document.getElementById("collection-content").style.display = "none";
   document.getElementById("auth-section").style.display = "block";
   document.getElementById("login-password").value = "";
-} 
+}
 async function signIn() {
   const email = document.getElementById("login-email").value;
   const password = document.getElementById("login-password").value;
@@ -507,6 +551,7 @@ async function signIn() {
   } else {
  message.textContent = "Successfully signed in!";
 await loadCardsFromSupabase();
+startInactivityTimer();    
 document.getElementById("auth-section").style.display = "none";
 document.getElementById("collection-content").style.display = "block";  
   }
@@ -521,6 +566,7 @@ async function checkSession() {
 
   if (data.session) {
     await loadCardsFromSupabase();
+   startInactivityTimer(); 
     document.getElementById("auth-section").style.display = "none";
     document.getElementById("collection-content").style.display = "block";
   }
