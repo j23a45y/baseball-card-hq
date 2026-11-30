@@ -193,9 +193,13 @@ footer {
       <label>Estimated Value ($)
         <input id="value" type="number" min="0" step="0.01" placeholder="0.00">
       </label>
-      <label>Card Photo URL (optional)
-      <input id="photo" type="file" accept="image/*">
-      </label>
+<label>Front Photo (optional)
+  <input id="photo" type="file" accept="image/*">
+</label>
+
+<label>Back Photo (optional)
+  <input id="backPhoto" type="file" accept="image/*">
+</label>
      <button id="submitButton" class="form-button" type="submit">+ Add Card to Collection</button>
     </form>
   </section>
@@ -230,6 +234,7 @@ async function loadCardsFromSupabase() {
 
   cards = await Promise.all(data.map(async card => {
     let photoUrl = "";
+    let backPhotoUrl = "";
 
     if (card.image_path) {
       const { data: photoData, error: photoError } = await supabaseClient
@@ -241,6 +246,19 @@ async function loadCardsFromSupabase() {
         console.error("Could not load photo:", photoError);
       } else {
         photoUrl = photoData.signedUrl;
+      }
+    }
+
+    if (card.back_image_path) {
+      const { data: backPhotoData, error: backPhotoError } = await supabaseClient
+        .storage
+        .from("card-photos")
+        .createSignedUrl(card.back_image_path, 3600);
+
+      if (backPhotoError) {
+        console.error("Could not load back photo:", backPhotoError);
+      } else {
+        backPhotoUrl = backPhotoData.signedUrl;
       }
     }
 
@@ -257,7 +275,8 @@ async function loadCardsFromSupabase() {
       condition: card.card_condition,
       paid: card.purchase_price,
       value: card.estimated_value,
-      photo: photoUrl
+      photo: photoUrl,
+      backPhoto: backPhotoUrl
     };
   }));
 
@@ -286,7 +305,8 @@ function displayCards() {
 
   list.innerHTML = cards.map(card => `
     <article class="card">
-      ${card.photo ? `<img src="${escapeHTML(card.photo)}" alt="Baseball card" onerror="this.style.display='none'">` : ""}
+      ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
+${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
       <h3>${escapeHTML(card.player)}</h3>
       <p>${escapeHTML(card.year)} ${escapeHTML(card.brand)} ${escapeHTML(card.set)}</p>
       <p>Card #: ${escapeHTML(card.number)}</p>
@@ -348,17 +368,19 @@ document.getElementById("submitButton").textContent = "Update Edit";
     condition: document.getElementById("condition").value,
     paid: document.getElementById("paid").value,
     value: document.getElementById("value").value,
-    photo: document.getElementById("photo").files[0] || null
+    photo: document.getElementById("photo").files[0] || null,
+backPhoto: document.getElementById("backPhoto").files[0] || null
   };
 
   const { data: sessionData } = await supabaseClient.auth.getSession();
 
 let imagePath = null;
+let backImagePath = null;
 
 if (editingCardId) {
   const { data: existingCard, error: existingCardError } = await supabaseClient
     .from("cards")
-    .select("image_path")
+    .select("image_path, back_image_path")
     .eq("id", editingCardId)
     .single();
 
@@ -368,6 +390,7 @@ if (editingCardId) {
   }
 
   imagePath = existingCard.image_path;
+  backImagePath = existingCard.back_image_path;
 }
 
 if (card.photo) {
@@ -384,6 +407,20 @@ if (card.photo) {
     return;
   }
 }
+  if (card.backPhoto) {
+  const extension = card.backPhoto.name.split(".").pop();
+  backImagePath = `${sessionData.session.user.id}/${crypto.randomUUID()}.${extension}`;
+
+  const { error: backUploadError } = await supabaseClient
+    .storage
+    .from("card-photos")
+    .upload(backImagePath, card.backPhoto);
+
+  if (backUploadError) {
+    alert("Back photo upload failed: " + backUploadError.message);
+    return;
+  }
+}  
   const cardData = {
   player: card.player,
   year: Number(card.year),
@@ -396,7 +433,8 @@ if (card.photo) {
   card_condition: card.condition,
   purchase_price: Number(card.paid),
   estimated_value: card.value ? Number(card.value) : null,
-  image_path: imagePath
+  image_path: imagePath,
+back_image_path: backImagePath
 };
 
 const { data, error } = editingCardId
@@ -434,11 +472,26 @@ if (imagePath) {
     photoUrl = photoData.signedUrl;
   }
 }
+let backPhotoUrl = "";
 
+if (backImagePath) {
+  const { data: backPhotoData, error: backPhotoError } = await supabaseClient
+    .storage
+    .from("card-photos")
+    .createSignedUrl(backImagePath, 3600);
+
+  if (backPhotoError) {
+    console.error("Could not create back photo link:", backPhotoError);
+  } else {
+    backPhotoUrl = backPhotoData.signedUrl;
+  }
+}
+    
 const updatedCard = {
   ...card,
   id: data.id,
-  photo: photoUrl
+  photo: photoUrl,
+  backPhoto: backPhotoUrl
 };
 
 if (editingCardId) {
