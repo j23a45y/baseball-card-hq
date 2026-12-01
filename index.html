@@ -160,21 +160,20 @@ footer {
       <label>Card Number
         <input id="number" placeholder="e.g. 150">
       </label>
-      <label>Card Type
-        <select id="type">
-          <option>Base</option>
-          <option>Rookie</option>
-          <option>Insert</option>
-          <option>Parallel</option>
-          <option>Autograph</option>
-          <option>Relic</option>
-          <option>Variation</option>
-        </select>
-      </label>
-      <label>Parallel / Insert Name
-        <input id="parallel" placeholder="e.g. Refractor">
-      </label>
-      <label>Serial Number
+<label>Card Type</label>
+<div class="card-type-options">
+  <label><input type="checkbox" name="cardType" value="Base"> Base</label>
+  <label><input type="checkbox" name="cardType" value="Rookie"> Rookie</label>
+  <label><input type="checkbox" name="cardType" value="Insert"> Insert</label>
+  <label><input type="checkbox" name="cardType" value="Parallel"> Parallel</label>
+  <label><input type="checkbox" name="cardType" value="Autograph"> Autograph</label>
+  <label><input type="checkbox" name="cardType" value="Relic"> Relic</label>
+  <label><input type="checkbox" name="cardType" value="Variation"> Variation</label>
+</div>
+
+<label>Parallel
+  <input id="parallel" placeholder="e.g. Refractor">
+</label>      <label>Serial Number
         <input id="serial" placeholder="e.g. 25/99">
       </label>
       <label>Condition
@@ -343,7 +342,11 @@ document.getElementById("submitButton").textContent = "Update Edit";
   document.getElementById("brand").value = card.brand;
   document.getElementById("set").value = card.set;
   document.getElementById("number").value = card.number;
-  document.getElementById("type").value = card.type;
+  const selectedTypes = (card.type || "").split(",").map(type => type.trim());
+
+document.querySelectorAll('input[name="cardType"]').forEach(input => {
+  input.checked = selectedTypes.includes(input.value);
+});
   document.getElementById("parallel").value = card.parallel;
   document.getElementById("serial").value = card.serial;
   document.getElementById("condition").value = card.condition;
@@ -362,7 +365,9 @@ document.getElementById("submitButton").textContent = "Update Edit";
     brand: document.getElementById("brand").value.trim(),
     set: document.getElementById("set").value.trim(),
     number: document.getElementById("number").value.trim(),
-    type: document.getElementById("type").value,
+   type: Array.from(document.querySelectorAll('input[name="cardType"]:checked'))
+  .map(input => input.value)
+  .join(", "),
     parallel: document.getElementById("parallel").value.trim(),
     serial: document.getElementById("serial").value.trim(),
     condition: document.getElementById("condition").value,
