@@ -102,6 +102,38 @@ footer {
   background: #080e19;
   margin-top: 40px;
 }
+ .card-type-dropdown {
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 10px;
+  color: white;
+  margin-bottom: 15px;
+}
+
+.card-type-dropdown summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 5px;
+}
+
+.card-type-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 5px 5px;
+}
+
+.card-type-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.card-type-options input {
+  width: auto;
+} 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -161,16 +193,22 @@ footer {
         <input id="number" placeholder="e.g. 150">
       </label>
 <label>Card Type</label>
-<div class="card-type-options">
-  <label><input type="checkbox" name="cardType" value="Base"> Base</label>
-  <label><input type="checkbox" name="cardType" value="Rookie"> Rookie</label>
-  <label><input type="checkbox" name="cardType" value="Insert"> Insert</label>
-  <label><input type="checkbox" name="cardType" value="Parallel"> Parallel</label>
-  <label><input type="checkbox" name="cardType" value="Autograph"> Autograph</label>
-  <label><input type="checkbox" name="cardType" value="Relic"> Relic</label>
-  <label><input type="checkbox" name="cardType" value="Variation"> Variation</label>
-</div>
+<details class="card-type-dropdown">
+  <summary>Select Card Types</summary>
+  <div class="card-type-options">
+    <label><input type="checkbox" name="cardType" value="Base"> Base</label>
+    <label><input type="checkbox" name="cardType" value="Rookie"> Rookie</label>
+    <label><input type="checkbox" name="cardType" value="Insert"> Insert</label>
+    <label><input type="checkbox" name="cardType" value="Parallel"> Parallel</label>
+    <label><input type="checkbox" name="cardType" value="Autograph"> Autograph</label>
+    <label><input type="checkbox" name="cardType" value="Relic"> Relic</label>
+    <label><input type="checkbox" name="cardType" value="Variation"> Variation</label>
+  </div>
+</details>
 
+<label>Parallel
+  <input id="parallel" placeholder="e.g. Refractor">
+</label>
 <label>Parallel
   <input id="parallel" placeholder="e.g. Refractor">
 </label>      <label>Serial Number
