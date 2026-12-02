@@ -249,6 +249,19 @@ footer {
     <h2>My Collection</h2>
     <div id="cardList" class="cards"></div>
   </section>
+ <section id="searchSection" style="display:none;">
+  <h2>Search My Collection</h2>
+
+  <input
+    id="collectionSearch"
+    type="text"
+    placeholder="Search player, team, year, manufacturer, set or card type..."
+    oninput="searchCollection()"
+    style="width:100%; padding:14px; margin-bottom:20px; box-sizing:border-box;"
+  >
+
+  <div id="searchResults" class="cards"></div>
+</section> 
 </main>
 
 <footer>Baseball Card HQ | Built for Baseball Card Collectors</footer>
