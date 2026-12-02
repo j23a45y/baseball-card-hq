@@ -598,10 +598,13 @@ async function importBulkCards() {
     return;
   }
 
-  if (!sessionData?.session?.user?.id) {
-    alert("Please log in before importing cards.");
-    return;
-  }
+  const { data: userData, error: userError } =
+  await supabaseClient.auth.getUser();
+
+if (userError || !userData.user) {
+  alert("Please log in before importing cards.");
+  return;
+}
 
   const rowsToInsert = [];
   const seenCards = new Set();
@@ -659,7 +662,7 @@ async function importBulkCards() {
       estimated_value: value,
       image_path: null,
       back_image_path: null,
-      user_id: sessionData.session.user.id
+      user_id: userData.user.id
     });
   }
 
