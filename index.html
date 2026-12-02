@@ -349,6 +349,7 @@ function displayCards() {
       ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
 ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
       <h3>${escapeHTML(card.player)}</h3>
+      <p>Team: ${escapeHTML(card.team || "")}</p>
       <p>${escapeHTML(card.year)} ${escapeHTML(card.brand)} ${escapeHTML(card.set)}</p>
       <p>Card #: ${escapeHTML(card.number)}</p>
       <p>Type: ${escapeHTML(card.type)}</p>
