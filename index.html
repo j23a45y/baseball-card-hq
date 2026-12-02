@@ -403,6 +403,7 @@ document.querySelectorAll('input[name="cardType"]').forEach(input => {
   const card = {
     id: crypto.randomUUID(),
     player: document.getElementById("player").value.trim(),
+    team: document.getElementById("team").value.trim(),
     year: document.getElementById("year").value,
     brand: document.getElementById("brand").value.trim(),
     set: document.getElementById("set").value.trim(),
