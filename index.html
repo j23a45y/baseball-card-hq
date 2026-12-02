@@ -389,7 +389,7 @@ document.querySelectorAll('input[name="cardType"]').forEach(input => {
   document.getElementById("paid").value = card.paid;
   document.getElementById("value").value = card.value;
 
-  document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("formTitle").scrollIntoView({ behavior: "smooth", block: "start" });
 }
   document.getElementById("cardForm").addEventListener("submit", async event => {
   event.preventDefault();
