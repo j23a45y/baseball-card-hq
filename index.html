@@ -402,18 +402,22 @@ function searchCollection() {
     return;
   }
 
-  const matches = cards.filter(card =>
-    [
+  const searchTerms = query.split(/\s+/);
+
+  const matches = cards.filter(card => {
+    const searchableText = [
       card.player,
       card.team,
       card.year,
       card.brand,
       card.set,
       card.type
-    ].some(field =>
-      String(field || "").toLowerCase().includes(query)
-    )
-  );
+    ].join(" ").toLowerCase();
+
+    return searchTerms.every(term =>
+      searchableText.includes(term)
+    );
+  });
 
   if (matches.length === 0) {
     results.innerHTML = '<p class="empty">No matching cards found.</p>';
