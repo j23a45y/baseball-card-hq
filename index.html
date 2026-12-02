@@ -162,6 +162,7 @@ footer {
   <a href="#" onclick="showCollection(); return false;">My Collection</a>
   <a href="#" onclick="showSearch(); return false;">Search</a>
   <a href="#add">Add a Card</a>
+  <a href="#" onclick="showBulkAdd(); return false;">Bulk Add</a>
   <a href="#" onclick="signOut(); return false;">Logout</a>
 </nav>
 </header>
@@ -262,7 +263,40 @@ footer {
   >
 
   <div id="searchResults" class="cards"></div>
-</section> 
+</section>
+
+<section id="bulkAddSection" style="display:none;">
+  <h2>Bulk Add Cards</h2>
+
+  <p>Upload a CSV spreadsheet containing your baseball cards.</p>
+
+  <button type="button" onclick="downloadCardTemplate()">
+    Download Spreadsheet Template
+  </button>
+
+  <br><br>
+
+  <label>Select Your CSV File
+    <input
+  type="file"
+  id="bulkCardFile"
+  accept=".csv,text/csv"
+  onchange="previewBulkCards()"
+>
+  </label>
+
+  <div id="bulkPreview"></div>
+
+  <button
+    type="button"
+    id="importBulkButton"
+    onclick="importBulkCards()"
+    style="display:none;"
+  >
+    Import Cards
+  </button>
+</section>
+
 </main>
 
 <footer>Baseball Card HQ | Built for Baseball Card Collectors</footer>
@@ -381,15 +415,281 @@ ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt
 function showCollection() {
   document.getElementById("collection").style.display = "block";
   document.getElementById("searchSection").style.display = "none";
+  document.getElementById("bulkAddSection").style.display = "none";
 }
 
 function showSearch() {
   document.getElementById("collection").style.display = "none";
   document.getElementById("searchSection").style.display = "block";
+  document.getElementById("bulkAddSection").style.display = "none";
+
   document.getElementById("collectionSearch").value = "";
   document.getElementById("searchResults").innerHTML = "";
 }
 
+function showBulkAdd() {
+  document.getElementById("collection").style.display = "none";
+  document.getElementById("searchSection").style.display = "none";
+  document.getElementById("bulkAddSection").style.display = "block";
+}
+function downloadCardTemplate() {
+  const headers = [
+    "Player Name",
+    "Team",
+    "Year",
+    "Manufacturer",
+    "Set / Product",
+    "Card Number",
+    "Card Type",
+    "Parallel",
+    "Serial Number",
+    "Condition",
+    "Purchase Price",
+    "Estimated Value"
+  ];
+
+  const csv = headers.join(",") + "\n";
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Baseball-Card-HQ-Template.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let value = "";
+  let insideQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (char === '"' && insideQuotes && next === '"') {
+      value += '"';
+      i++;
+    } else if (char === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (char === "," && !insideQuotes) {
+      row.push(value.trim());
+      value = "";
+    } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && next === "\n") i++;
+      row.push(value.trim());
+
+      if (row.some(cell => cell !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      value = "";
+    } else {
+      value += char;
+    }
+  }
+
+  row.push(value.trim());
+
+  if (row.some(cell => cell !== "")) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+async function previewBulkCards() {
+  const file = document.getElementById("bulkCardFile").files[0];
+  const preview = document.getElementById("bulkPreview");
+  const importButton = document.getElementById("importBulkButton");
+
+  importButton.style.display = "none";
+  preview.innerHTML = "";
+
+  if (!file) return;
+
+  const text = await file.text();
+  const rows = parseCSV(text);
+
+  if (rows.length < 2) {
+    preview.textContent = "The spreadsheet appears to be empty.";
+    return;
+  }
+
+  const headers = rows[0].map(header =>
+    header.replace(/^\uFEFF/, "").toLowerCase().trim()
+  );
+
+  const requiredHeaders = [
+    "player name",
+    "team",
+    "year",
+    "manufacturer",
+    "set / product",
+    "card number",
+    "card type",
+    "parallel",
+    "serial number",
+    "condition",
+    "purchase price",
+    "estimated value"
+  ];
+
+  const missingHeaders = requiredHeaders.filter(
+    header => !headers.includes(header)
+  );
+
+  if (missingHeaders.length) {
+    preview.textContent =
+      "Missing spreadsheet columns: " + missingHeaders.join(", ");
+    return;
+  }
+
+  const getValue = (row, header) => {
+    const index = headers.indexOf(header);
+    return index === -1 ? "" : (row[index] || "").trim();
+  };
+
+  const importedCards = rows.slice(1).map(row => ({
+    player: getValue(row, "player name"),
+    team: getValue(row, "team"),
+    year: getValue(row, "year"),
+    brand: getValue(row, "manufacturer"),
+    set: getValue(row, "set / product"),
+    number: getValue(row, "card number"),
+    type: getValue(row, "card type"),
+    parallel: getValue(row, "parallel"),
+    serial: getValue(row, "serial number"),
+    condition: getValue(row, "condition"),
+    paid: getValue(row, "purchase price"),
+    value: getValue(row, "estimated value")
+  }));
+
+  const validCards = importedCards.filter(card => card.player);
+
+  if (validCards.length === 0) {
+    preview.textContent = "No cards with a Player Name were found.";
+    return;
+  }
+
+  window.bulkCardsToImport = validCards;
+
+  preview.innerHTML = `
+    <h3>Import Preview</h3>
+    <p>Cards ready to import: <strong>${validCards.length}</strong></p>
+    <p>Rows without a Player Name: ${
+      importedCards.length - validCards.length
+    }</p>
+    <p>Review your spreadsheet before importing.</p>
+  `;
+
+  importButton.style.display = "inline-block";
+}
+async function importBulkCards() {
+  if (!window.bulkCardsToImport || window.bulkCardsToImport.length === 0) {
+    alert("Please select a spreadsheet first.");
+    return;
+  }
+
+  if (!sessionData?.session?.user?.id) {
+    alert("Please log in before importing cards.");
+    return;
+  }
+
+  const rowsToInsert = [];
+  const seenCards = new Set();
+  let skipped = 0;
+
+  const cardKey = (card) => [
+    card.player,
+    card.year,
+    card.brand,
+    card.set,
+    card.number
+  ].map(value => String(value || "").trim().toLowerCase()).join("|");
+
+  // Include cards already in your collection.
+  cards.forEach(card => seenCards.add(cardKey(card)));
+
+  for (const card of window.bulkCardsToImport) {
+    const year = Number(card.year);
+    const paid = card.paid === "" ? 0 : Number(card.paid);
+    const value = card.value === "" ? null : Number(card.value);
+
+    if (
+      !card.player ||
+      !card.year ||
+      !Number.isFinite(year) ||
+      !Number.isFinite(paid) ||
+      (value !== null && !Number.isFinite(value))
+    ) {
+      skipped++;
+      continue;
+    }
+
+    const key = cardKey(card);
+
+    // Skip possible duplicates.
+    if (seenCards.has(key)) {
+      skipped++;
+      continue;
+    }
+
+    seenCards.add(key);
+
+    rowsToInsert.push({
+      player: card.player,
+      team: card.team || null,
+      year: year,
+      manufacturer: card.brand || null,
+      set_product: card.set || null,
+      card_number: card.number || null,
+      card_type: card.type || null,
+      parallel_insert_name: card.parallel || null,
+      serial_number: card.serial || null,
+      card_condition: card.condition || null,
+      purchase_price: paid,
+      estimated_value: value,
+      image_path: null,
+      back_image_path: null,
+      user_id: sessionData.session.user.id
+    });
+  }
+
+  if (rowsToInsert.length === 0) {
+    alert("No new valid cards to import. Skipped rows: " + skipped);
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("cards")
+    .insert(rowsToInsert);
+
+  if (error) {
+    alert("Import failed: " + error.message);
+    return;
+  }
+
+  await loadCardsFromSupabase();
+
+  window.bulkCardsToImport = [];
+  document.getElementById("bulkCardFile").value = "";
+  document.getElementById("bulkPreview").innerHTML = "";
+  document.getElementById("importBulkButton").style.display = "none";
+
+  alert(
+    rowsToInsert.length + " cards imported successfully!\n" +
+    skipped + " rows skipped."
+  );
+}
+  
 function searchCollection() {
   const query = document.getElementById("collectionSearch").value
     .trim()
