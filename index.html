@@ -306,6 +306,7 @@ async function loadCardsFromSupabase() {
     return {
       id: card.id,
       player: card.player,
+      team: card.team || "",
       year: card.year,
       brand: card.manufacturer,
       set: card.set_product,
