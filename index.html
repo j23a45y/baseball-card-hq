@@ -377,7 +377,68 @@ ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt
     </article>
   `).join("");
 }
+function showCollection() {
+  document.getElementById("collection").style.display = "block";
+  document.getElementById("searchSection").style.display = "none";
+}
 
+function showSearch() {
+  document.getElementById("collection").style.display = "none";
+  document.getElementById("searchSection").style.display = "block";
+  document.getElementById("collectionSearch").value = "";
+  document.getElementById("searchResults").innerHTML = "";
+}
+
+function searchCollection() {
+  const query = document.getElementById("collectionSearch").value
+    .trim()
+    .toLowerCase();
+
+  const results = document.getElementById("searchResults");
+
+  if (!query) {
+    results.innerHTML = "";
+    return;
+  }
+
+  const matches = cards.filter(card =>
+    [
+      card.player,
+      card.team,
+      card.year,
+      card.brand,
+      card.set,
+      card.type
+    ].some(field =>
+      String(field || "").toLowerCase().includes(query)
+    )
+  );
+
+  if (matches.length === 0) {
+    results.innerHTML = '<p class="empty">No matching cards found.</p>';
+    return;
+  }
+
+  results.innerHTML = matches.map(card => `
+    <article class="card">
+      ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
+      ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
+      <h3>${escapeHTML(card.player)}</h3>
+      <p>Team: ${escapeHTML(card.team || "")}</p>
+      <p>${escapeHTML(card.year)} ${escapeHTML(card.brand)} ${escapeHTML(card.set)}</p>
+      <p>Card #: ${escapeHTML(card.number)}</p>
+      <p>Type: ${escapeHTML(card.type)}</p>
+      <p>Parallel: ${escapeHTML(card.parallel)}</p>
+      <p>Serial: ${escapeHTML(card.serial)}</p>
+      <p>Condition: ${escapeHTML(card.condition)}</p>
+      <p>Paid: ${money(card.paid)}</p>
+      <p>Estimated Value: <strong>${money(card.value)}</strong></p>
+      <button class="edit" onclick="editCard('${card.id}')">Edit Card</button>
+      <button class="delete" onclick="deleteCard('${card.id}')">Delete Card</button>
+    </article>
+  `).join("");
+}
+  
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;",
