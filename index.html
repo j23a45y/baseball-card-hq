@@ -379,11 +379,7 @@ async function loadCardsFromSupabase() {
     };
   }));
 
-  console.log("Card dates:", cards.map(card => ({
-  player: card.player,
-  createdAt: card.createdAt
-})));
-  displayCards();
+    displayCards();
 }
 function saveCards() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
@@ -407,7 +403,6 @@ function displayCards() {
   }
 
   const sortOption = document.getElementById("sortCards")?.value || "newest";
-  console.log("Selected sort:", sortOption);
 
 const sortedCards = [...cards].sort((a, b) => {
   if (sortOption === "newest" || sortOption === "oldest") {
