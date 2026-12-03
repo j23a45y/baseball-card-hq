@@ -611,7 +611,13 @@ async function previewBulkCards() {
     value: getValue(row, "estimated value")
   }));
 
-  const validCards = importedCards.filter(card => card.player);
+  const validCards = importedCards.filter(card =>
+  card.player &&
+  card.team &&
+  card.year &&
+  card.set &&
+  card.number
+);
 
   if (validCards.length === 0) {
     preview.textContent = "No cards with a Player Name were found.";
@@ -666,15 +672,16 @@ if (userError || !userData.user) {
     const value = card.value === "" ? null : Number(card.value);
 
     if (
-      !card.player ||
-      !card.year ||
-      !Number.isFinite(year) ||
-      !Number.isFinite(paid) ||
-      (value !== null && !Number.isFinite(value))
-    ) {
-      skipped++;
-      continue;
-    }
+  !card.player ||
+  !card.team ||
+  !card.year ||
+  !Number.isFinite(year) ||
+  !card.set ||
+  !card.number
+ ) {
+  skipped++;
+  continue;
+ }
 
     const key = cardKey(card);
 
