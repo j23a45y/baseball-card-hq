@@ -270,7 +270,14 @@ footer {
     style="width:100%; padding:14px; margin-bottom:20px; box-sizing:border-box;"
   >
 
-  <div id="searchResults" class="cards"></div>
+  <label for="searchSort">Sort Results By:</label>
+<select id="searchSort" onchange="searchCollection()" style="padding:10px; margin:10px 0 20px 8px;">
+  <option value="cardNumber">Card # (Lowest to Highest)</option>
+  <option value="team">Team (A–Z)</option>
+  <option value="teamCard">Team (A–Z), then Card # (Lowest to Highest)</option>
+</select>
+
+<div id="searchResults" class="cards"></div>
 </section>
 
 <section id="bulkAddSection" style="display:none;">
@@ -753,13 +760,49 @@ function searchCollection() {
       searchableText.includes(term)
     );
   });
+  const sortOption = document.getElementById("searchSort").value;
+
+const sortedMatches = [...matches].sort((a, b) => {
+  const cardA = (a.number || "").trim();
+  const cardB = (b.number || "").trim();
+
+  const numericA = Number(cardA);
+  const numericB = Number(cardB);
+
+  const compareCardNumbers = () => {
+    if (cardA === "" || cardB === "") {
+      if (cardA === "" && cardB === "") return 0;
+      return cardA === "" ? 1 : -1;
+    }
+
+    if (Number.isFinite(numericA) && Number.isFinite(numericB)) {
+      return numericA - numericB;
+    }
+
+    return cardA.localeCompare(cardB, undefined, {
+      numeric: true,
+      sensitivity: "base"
+    });
+  };
+
+  if (sortOption === "team") {
+    return (a.team || "").localeCompare(b.team || "");
+  }
+
+  if (sortOption === "teamCard") {
+    const teamCompare = (a.team || "").localeCompare(b.team || "");
+    return teamCompare !== 0 ? teamCompare : compareCardNumbers();
+  }
+
+  return compareCardNumbers();
+});
 
   if (matches.length === 0) {
     results.innerHTML = '<p class="empty">No matching cards found.</p>';
     return;
   }
 
-  results.innerHTML = matches.map(card => `
+  results.innerHTML = sortedMatches.map(card => `
     <article class="card">
       ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
       ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
