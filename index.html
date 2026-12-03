@@ -916,13 +916,13 @@ const { data, error } = editingCardId
       .select()
       .single()
   : await supabaseClient
-      .from("cards")
-      .insert({
-        ...cardData,
-        user_id: sessionData.session.user.id
-      })
-      .select()
-      .single();
+     .from("cards")
+.insert({
+  ...cardData,
+  user_id: sessionData.session.user.id
+})
+.select()
+.single();
 
 if (error) {
   alert("Could not save card: " + error.message);
@@ -961,6 +961,7 @@ if (backImagePath) {
 const updatedCard = {
   ...card,
   id: data.id,
+  createdAt: data.created_at,
   photo: photoUrl,
   backPhoto: backPhotoUrl
 };
