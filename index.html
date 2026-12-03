@@ -379,6 +379,10 @@ async function loadCardsFromSupabase() {
     };
   }));
 
+  console.log("Card dates:", cards.map(card => ({
+  player: card.player,
+  createdAt: card.createdAt
+})));
   displayCards();
 }
 function saveCards() {
