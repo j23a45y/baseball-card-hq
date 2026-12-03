@@ -410,12 +410,13 @@ function displayCards() {
   console.log("Selected sort:", sortOption);
 
 const sortedCards = [...cards].sort((a, b) => {
-  if (sortOption === "newest") {
-    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-  }
+  if (sortOption === "newest" || sortOption === "oldest") {
+    const dateA = Date.parse(a.createdAt || "") || 0;
+    const dateB = Date.parse(b.createdAt || "") || 0;
 
-  if (sortOption === "oldest") {
-    return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+    return sortOption === "newest"
+      ? dateB - dateA
+      : dateA - dateB;
   }
 
   if (sortOption === "player") {
