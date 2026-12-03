@@ -407,6 +407,7 @@ function displayCards() {
   }
 
   const sortOption = document.getElementById("sortCards")?.value || "newest";
+  console.log("Selected sort:", sortOption);
 
 const sortedCards = [...cards].sort((a, b) => {
   if (sortOption === "newest") {
