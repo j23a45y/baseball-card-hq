@@ -247,11 +247,19 @@ footer {
     </form>
   </section>
 
-  <section id="collection">
+<section id="collection">
     <h2>My Collection</h2>
+
+    <label for="sortCards">Sort By:</label>
+    <select id="sortCards" onchange="displayCards()">
+      <option value="newest">Newest Added</option>
+      <option value="oldest">Oldest Added</option>
+      <option value="player">Player Name (A–Z)</option>
+      <option value="team">Team (A–Z)</option>
+    </select>
+
     <div id="cardList" class="cards"></div>
-  </section>
- <section id="searchSection" style="display:none;">
+</section> <section id="searchSection" style="display:none;">
   <h2>Search My Collection</h2>
 
   <input
@@ -352,8 +360,9 @@ async function loadCardsFromSupabase() {
     }
 
     return {
-      id: card.id,
-      player: card.player,
+  id: card.id,
+  createdAt: card.created_at,
+  player: card.player,
       team: card.team || "",
       year: card.year,
       brand: card.manufacturer,
@@ -393,7 +402,29 @@ function displayCards() {
     return;
   }
 
-  list.innerHTML = cards.map(card => `
+  const sortOption = document.getElementById("sortCards")?.value || "newest";
+
+const sortedCards = [...cards].sort((a, b) => {
+  if (sortOption === "newest") {
+    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  }
+
+  if (sortOption === "oldest") {
+    return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+  }
+
+  if (sortOption === "player") {
+    return (a.player || "").localeCompare(b.player || "");
+  }
+
+  if (sortOption === "team") {
+    return (a.team || "").localeCompare(b.team || "");
+  }
+
+  return 0;
+});
+
+list.innerHTML = sortedCards.map(card => `
     <article class="card">
       ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
 ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
