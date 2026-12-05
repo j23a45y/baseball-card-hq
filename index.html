@@ -509,20 +509,20 @@ function showBulkAdd() {
   document.getElementById("bulkAddSection").style.display = "block";
 }
 function downloadCardTemplate() {
-  const headers = [
-    "Player Name",
-    "Team",
-    "Year",
-    "Manufacturer",
-    "Set / Product",
-    "Card Number",
-    "Card Type",
-    "Parallel",
-    "Serial Number",
-    "Condition",
-    "Purchase Price",
-    "Estimated Value"
-  ];
+ const headers = [
+  "Player Name",
+  "Team",
+  "Year",
+  "Manufacturer",
+  "Set / Product",
+  "Card Number",
+  "Card Type",
+  "Parallel",
+  "Serial Number",
+  "Condition",
+  "Purchase Price",
+  "Storage Location"
+];
 
   const csv = headers.join(",") + "\n";
 
@@ -633,21 +633,20 @@ async function previewBulkCards() {
     return index === -1 ? "" : (row[index] || "").trim();
   };
 
-  const importedCards = rows.slice(1).map(row => ({
-    player: getValue(row, "player name"),
-    team: getValue(row, "team"),
-    year: getValue(row, "year"),
-    brand: getValue(row, "manufacturer"),
-    set: getValue(row, "set / product"),
-    number: getValue(row, "card number"),
-    type: getValue(row, "card type"),
-    parallel: getValue(row, "parallel"),
-    serial: getValue(row, "serial number"),
-    condition: getValue(row, "condition"),
-    paid: getValue(row, "purchase price"),
-    value: getValue(row, "estimated value")
-  }));
-
+ const importedCards = rows.slice(1).map(row => ({
+  player: getValue(row, "player name"),
+  team: getValue(row, "team"),
+  year: getValue(row, "year"),
+  brand: getValue(row, "manufacturer"),
+  set: getValue(row, "set / product"),
+  number: getValue(row, "card number"),
+  type: getValue(row, "card type"),
+  parallel: getValue(row, "parallel"),
+  serial: getValue(row, "serial number"),
+  condition: getValue(row, "condition"),
+  paid: getValue(row, "purchase price"),
+  storageLocation: getValue(row, "storage location")
+}));
   const validCards = importedCards.filter(card =>
   card.player &&
   card.team &&
@@ -706,7 +705,6 @@ if (userError || !userData.user) {
   for (const card of window.bulkCardsToImport) {
     const year = Number(card.year);
     const paid = card.paid === "" ? 0 : Number(card.paid);
-    const value = card.value === "" ? null : Number(card.value);
 
     if (
   !card.player ||
@@ -742,7 +740,7 @@ if (userError || !userData.user) {
       serial_number: card.serial || null,
       card_condition: card.condition || null,
       purchase_price: paid,
-      estimated_value: value,
+      storage_location: card.storageLocation || null,
       image_path: null,
       back_image_path: null,
       user_id: userData.user.id
