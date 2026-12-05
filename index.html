@@ -469,7 +469,7 @@ const sortedCards = [...cards].sort((a, b) => {
 });
 
 list.innerHTML = sortedCards.map(card => `
-    <article class="card">
+    <article class="card" id="collection-card-${card.id}">
       ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
 ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
       <h3>${escapeHTML(card.player)}</h3>
@@ -1149,7 +1149,8 @@ if (backImagePath) {
     backPhotoUrl = backPhotoData.signedUrl;
   }
 }
-    
+
+const wasEditing = Boolean(editingCardId);    
 const updatedCard = {
   ...card,
   id: data.id,
@@ -1158,7 +1159,7 @@ const updatedCard = {
   backPhoto: backPhotoUrl
 };
 
-if (editingCardId) {
+if (wasEditing) {
   cards = cards.map(existing =>
     existing.id === editingCardId ? updatedCard : existing
   );
@@ -1173,7 +1174,14 @@ displayCards();
   editingCardId = null;
 document.getElementById("formTitle").textContent = "Add a Card";
 document.getElementById("submitButton").textContent = "+ Add Card to Collection";  
+ if (editingCardId) {
+  document.getElementById(`collection-card-${updatedCard.id}`)?.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+} else {
   document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+}
 });
 
 async function deleteCard(id) {
