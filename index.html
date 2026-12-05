@@ -1169,12 +1169,13 @@ if (wasEditing) {
 
 editingCardId = null;
 displayCards();
-    searchCollection();
-  event.target.reset();
-  editingCardId = null;
+searchCollection();
+event.target.reset();
+
 document.getElementById("formTitle").textContent = "Add a Card";
-document.getElementById("submitButton").textContent = "+ Add Card to Collection";  
- if (editingCardId) {
+document.getElementById("submitButton").textContent = "+ Add Card to Collection";
+
+if (wasEditing) {
   document.getElementById(`collection-card-${updatedCard.id}`)?.scrollIntoView({
     behavior: "smooth",
     block: "center"
