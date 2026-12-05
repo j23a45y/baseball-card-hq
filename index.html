@@ -243,6 +243,9 @@ footer {
 <label>Back Photo (optional)
   <input id="backPhoto" type="file" accept="image/*">
 </label>
+      <label>Location (optional)
+  <input id="storageLocation" type="text" placeholder="e.g. Display Case 1, Box 3, Binder 2">
+</label>
      <button id="submitButton" class="form-button" type="submit">+ Add Card to Collection</button>
     </form>
   </section>
@@ -378,6 +381,7 @@ async function loadCardsFromSupabase() {
       type: card.card_type,
       parallel: card.parallel_insert_name || "",
       serial: card.serial_number || "",
+      storageLocation: card.storage_location || "",
       condition: card.card_condition,
       paid: card.purchase_price,
       value: card.estimated_value,
@@ -861,6 +865,7 @@ document.querySelectorAll('input[name="cardType"]').forEach(input => {
   document.getElementById("condition").value = card.condition;
   document.getElementById("paid").value = card.paid;
   document.getElementById("value").value = card.value;
+  document.getElementById("storageLocation").value = card.storageLocation || "";
 
   document.getElementById("formTitle").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -883,6 +888,7 @@ document.querySelectorAll('input[name="cardType"]').forEach(input => {
     condition: document.getElementById("condition").value,
     paid: document.getElementById("paid").value,
     value: document.getElementById("value").value,
+    storageLocation: document.getElementById("storageLocation").value.trim(),
     photo: document.getElementById("photo").files[0] || null,
 backPhoto: document.getElementById("backPhoto").files[0] || null
   };
@@ -950,7 +956,8 @@ if (card.photo) {
   purchase_price: Number(card.paid),
   estimated_value: card.value ? Number(card.value) : null,
   image_path: imagePath,
-back_image_path: backImagePath
+back_image_path: backImagePath,
+storage_location: document.getElementById("storageLocation").value.trim() || null
 };
 
 const { data, error } = editingCardId
