@@ -604,19 +604,19 @@ async function previewBulkCards() {
   );
 
   const requiredHeaders = [
-    "player name",
-    "team",
-    "year",
-    "manufacturer",
-    "set / product",
-    "card number",
-    "card type",
-    "parallel",
-    "serial number",
-    "condition",
-    "purchase price",
-    "estimated value"
-  ];
+  "player name",
+  "team",
+  "year",
+  "manufacturer",
+  "set / product",
+  "card number",
+  "card type",
+  "parallel",
+  "serial number",
+  "condition",
+  "purchase price",
+  "storage location"
+];
 
   const missingHeaders = requiredHeaders.filter(
     header => !headers.includes(header)
