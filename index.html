@@ -447,6 +447,7 @@ ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt
       <p>Type: ${escapeHTML(card.type)}</p>
       <p>Parallel: ${escapeHTML(card.parallel)}</p>
       <p>Serial: ${escapeHTML(card.serial)}</p>
+      <p>Storage Location: ${escapeHTML(card.storageLocation || "")}</p>
       <p>Condition: ${escapeHTML(card.condition)}</p>
       <p>Paid: ${money(card.paid)}</p>
       <p>Estimated Value: <strong>${money(card.value)}</strong></p>
