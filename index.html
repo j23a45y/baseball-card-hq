@@ -280,6 +280,38 @@ footer {
   <option value="teamCard">Team (A–Z), then Card # (Lowest to Highest)</option>
 </select>
 
+<div style="margin:15px 0;">
+  <button type="button" id="bulkEditButton" onclick="showBulkEditForm()" disabled>
+    Bulk Edit Selected (0)
+  </button>
+</div>
+
+<div id="bulkEditPanel" style="display:none; border:1px solid #ccc; padding:15px; margin-bottom:20px; border-radius:8px;">
+  <h3>Bulk Edit Selected Cards</h3>
+  <p>Check each field you want to update. Unchecked fields will remain unchanged.</p>
+
+  <label><input type="checkbox" id="bulkChangeLocation"> Storage Location</label>
+  <input type="text" id="bulkLocation" placeholder="New storage location">
+
+  <label><input type="checkbox" id="bulkChangeTeam"> Team</label>
+  <input type="text" id="bulkTeam" placeholder="New team">
+
+  <label><input type="checkbox" id="bulkChangeCondition"> Condition</label>
+  <input type="text" id="bulkCondition" placeholder="New condition">
+
+  <label><input type="checkbox" id="bulkChangeParallel"> Parallel</label>
+  <input type="text" id="bulkParallel" placeholder="New parallel">
+
+  <label><input type="checkbox" id="bulkChangeSerial"> Serial Number</label>
+  <input type="text" id="bulkSerial" placeholder="New serial number">
+
+  <label><input type="checkbox" id="bulkChangeType"> Card Type</label>
+  <input type="text" id="bulkType" placeholder="e.g. Rookie, Autograph">
+
+  <br><br>
+  <button type="button" onclick="applyBulkEdit()">Save Bulk Changes</button>
+  <button type="button" onclick="document.getElementById('bulkEditPanel').style.display='none'">Cancel</button>
+</div>  
 <div id="searchResults" class="cards"></div>
 </section>
 
@@ -743,7 +775,8 @@ if (userError || !userData.user) {
     skipped + " rows skipped."
   );
 }
-  
+
+let selectedCardIds = new Set();  
 function searchCollection() {
   const query = document.getElementById("collectionSearch").value
     .trim()
@@ -816,6 +849,14 @@ const sortedMatches = [...matches].sort((a, b) => {
 
   results.innerHTML = sortedMatches.map(card => `
     <article class="card">
+  <label>
+    <input
+      type="checkbox"
+      ${selectedCardIds.has(card.id) ? "checked" : ""}
+      onchange="toggleCardSelection('${card.id}', this.checked)"
+    >
+    Select for Bulk Edit
+  </label>
       ${card.photo ? `<div><p>Front</p><img src="${escapeHTML(card.photo)}" alt="Front of baseball card" onerror="this.style.display='none'"></div>` : ""}
       ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt="Back of baseball card" onerror="this.style.display='none'"></div>` : ""}
       <h3>${escapeHTML(card.player)}</h3>
@@ -833,7 +874,104 @@ const sortedMatches = [...matches].sort((a, b) => {
     </article>
   `).join("");
 }
-  
+
+function toggleCardSelection(cardId, isSelected) {
+  if (isSelected) {
+    selectedCardIds.add(cardId);
+  } else {
+    selectedCardIds.delete(cardId);
+  }
+
+  updateBulkEditButton();
+}  
+ function updateBulkEditButton() {
+  const button = document.getElementById("bulkEditButton");
+  button.textContent = `Bulk Edit Selected (${selectedCardIds.size})`;
+  button.disabled = selectedCardIds.size === 0;
+}
+
+function showBulkEditForm() {
+  if (selectedCardIds.size === 0) {
+    alert("Please select at least one card.");
+    return;
+  }
+
+  document.getElementById("bulkEditPanel").style.display = "block";
+}
+
+async function applyBulkEdit() {
+  const updates = {};
+
+  if (document.getElementById("bulkChangeLocation").checked) {
+    updates.storage_location =
+      document.getElementById("bulkLocation").value.trim() || null;
+  }
+
+  if (document.getElementById("bulkChangeTeam").checked) {
+    updates.team =
+      document.getElementById("bulkTeam").value.trim() || null;
+  }
+
+  if (document.getElementById("bulkChangeCondition").checked) {
+    updates.card_condition =
+      document.getElementById("bulkCondition").value.trim() || null;
+  }
+
+  if (document.getElementById("bulkChangeParallel").checked) {
+    updates.parallel =
+      document.getElementById("bulkParallel").value.trim() || null;
+  }
+
+  if (document.getElementById("bulkChangeSerial").checked) {
+    updates.serial_number =
+      document.getElementById("bulkSerial").value.trim() || null;
+  }
+
+  if (document.getElementById("bulkChangeType").checked) {
+    updates.card_type =
+      document.getElementById("bulkType").value.trim() || null;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    alert("Please select at least one field to update.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Update ${selectedCardIds.size} cards with these changes?`
+  );
+
+  if (!confirmed) return;
+
+  let updatedCount = 0;
+
+  for (const cardId of selectedCardIds) {
+    const { error } = await supabaseClient
+      .from("cards")
+      .update(updates)
+      .eq("id", cardId);
+
+    if (error) {
+      alert(
+        `${updatedCount} cards updated before an error occurred: ` +
+        error.message
+      );
+      await loadCardsFromSupabase();
+      return;
+    }
+
+    updatedCount++;
+  }
+
+  selectedCardIds.clear();
+
+  document.getElementById("bulkEditPanel").style.display = "none";
+
+  await loadCardsFromSupabase();
+  searchCollection();
+
+  alert(`${updatedCount} cards updated successfully!`);
+}
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;",
