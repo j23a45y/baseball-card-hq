@@ -481,6 +481,7 @@ ${card.backPhoto ? `<div><p>Back</p><img src="${escapeHTML(card.backPhoto)}" alt
       <p>Serial: ${escapeHTML(card.serial)}</p>
       <p>Storage Location: ${escapeHTML(card.storageLocation || "")}</p>
       <p>Condition: ${escapeHTML(card.condition)}</p>
+      <p>Storage Location: ${escapeHTML(card.storageLocation || "")}</p>
       <p>Paid: ${money(card.paid)}</p>
       <p>Estimated Value: <strong>${money(card.value)}</strong></p>
      <button class="edit" onclick="editCard('${card.id}')">Edit Card</button>
